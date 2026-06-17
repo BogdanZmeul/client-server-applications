@@ -2,12 +2,14 @@ package network.udp.server;
 
 import cipher.Decoder;
 import cipher.Encoder;
+import db.service.ProductService;
+import db.service.SqliteProductService;
 import network.Server;
 import network.processor.Processor;
-import network.storage.ProductStorage;
 import network.udp.communication.UdpClientManager;
 import network.udp.communication.UdpReceiverAdapter;
 import network.udp.communication.UdpSenderAdapter;
+import service.StoreService;
 
 import java.io.IOException;
 import java.net.DatagramSocket;
@@ -19,7 +21,7 @@ public class StoreServerUDP {
 
     private final int port;
     private final Key secretKey;
-    private final ProductStorage productStorage;
+    private final ProductService productService;
     private final int receiversCount;
     private final int decriptorsCount;
     private final int processorsCount;
@@ -33,16 +35,16 @@ public class StoreServerUDP {
     private Server server;
     private UdpSocketReceiver socketReceiver;
 
-    public StoreServerUDP(int port, Key secretKey, ProductStorage productStorage) {
-        this(port, secretKey, productStorage, 2, 2, 4, 3, 5);
+    public StoreServerUDP(int port, Key secretKey, ProductService productService) {
+        this(port, secretKey, productService, 2, 2, 4, 3, 5);
     }
 
-    public StoreServerUDP(int port, Key secretKey, ProductStorage productStorage,
+    public StoreServerUDP(int port, Key secretKey, ProductService productService,
                           int receiversCount, int decriptorsCount, int processorsCount,
                           int encriptorsCount, int sendersCount) {
         this.port = port;
         this.secretKey = secretKey;
-        this.productStorage = productStorage;
+        this.productService = productService;
         this.receiversCount = receiversCount;
         this.decriptorsCount = decriptorsCount;
         this.processorsCount = processorsCount;
@@ -87,14 +89,14 @@ public class StoreServerUDP {
     public static void main(String[] args) throws Exception {
         byte[] keyBytes = "very_strong_key1".getBytes();
         Key secretKey = new javax.crypto.spec.SecretKeySpec(keyBytes, "AES");
-        ProductStorage productStorage = new ProductStorage();
-        StoreServerUDP server = new StoreServerUDP(PORT, secretKey, productStorage);
+        ProductService productService = new StoreService(new SqliteProductService("store.db"));
+        StoreServerUDP server = new StoreServerUDP(PORT, secretKey, productService);
 
         server.start();
     }
 
     private Server createServer() {
-        Processor processor = new Processor(productStorage);
+        Processor processor = new Processor(productService);
         return new Server(receiverAdapter, new Decoder(secretKey), processor, new Encoder(secretKey), senderAdapter,
                 receiversCount, decriptorsCount, processorsCount, encriptorsCount, sendersCount);
     }

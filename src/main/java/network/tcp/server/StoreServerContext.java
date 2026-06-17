@@ -1,6 +1,6 @@
 package network.tcp.server;
 
-import network.storage.ProductStorage;
+import db.service.ProductService;
 import network.tcp.communication.TcpClientManager;
 import network.tcp.communication.TcpReceiverAdapter;
 import network.tcp.communication.TcpSenderAdapter;
@@ -12,7 +12,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 
 public class StoreServerContext {
     private final Key secretKey;
-    private final ProductStorage productStorage;
+    private final ProductService productService;
     private final int receiversCount;
     private final int decriptorsCount;
     private final int processorsCount;
@@ -24,11 +24,11 @@ public class StoreServerContext {
     private final BlockingQueue<Socket> clientSockets = new LinkedBlockingQueue<>();
     private final BlockingQueue<Thread> clientThreads = new LinkedBlockingQueue<>();
 
-    public StoreServerContext(Key secretKey, ProductStorage productStorage,
+    public StoreServerContext(Key secretKey, ProductService productService,
                               int receiversCount, int decriptorsCount, int processorsCount,
                               int encriptorsCount, int sendersCount) {
         this.secretKey = secretKey;
-        this.productStorage = productStorage;
+        this.productService = productService;
         this.receiversCount = receiversCount;
         this.decriptorsCount = decriptorsCount;
         this.processorsCount = processorsCount;
@@ -40,8 +40,8 @@ public class StoreServerContext {
         return secretKey;
     }
 
-    public ProductStorage getProductStorage() {
-        return productStorage;
+    public ProductService getProductService() {
+        return productService;
     }
 
     public int getReceiversCount() {

@@ -2,9 +2,11 @@ package network.tcp.server;
 
 import cipher.Decoder;
 import cipher.Encoder;
+import db.service.ProductService;
+import db.service.SqliteProductService;
 import network.Server;
 import network.processor.Processor;
-import network.storage.ProductStorage;
+import service.StoreService;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -23,11 +25,11 @@ public class StoreServerTCP {
     private TcpConnectionListener socketListener;
     private Server server;
 
-    public StoreServerTCP(int port, Key secretKey, ProductStorage productStorage,
+    public StoreServerTCP(int port, Key secretKey, ProductService productService,
                           int receiversCount, int decriptorsCount, int processorsCount,
                           int encriptorsCount, int sendersCount) {
         this.port = port;
-        this.context = new StoreServerContext(secretKey, productStorage, receiversCount,
+        this.context = new StoreServerContext(secretKey, productService, receiversCount,
                 decriptorsCount, processorsCount, encriptorsCount, sendersCount);
     }
 
@@ -70,7 +72,7 @@ public class StoreServerTCP {
     }
 
     private Server createServer() {
-        Processor processor = new Processor(context.getProductStorage());
+        Processor processor = new Processor(context.getProductService());
         return new Server(context.getReceiverAdapter(), new Decoder(context.getSecretKey()), processor,
                 new Encoder(context.getSecretKey()), context.getSenderAdapter(),
                 context.getReceiversCount(), context.getDecriptorsCount(),
@@ -107,8 +109,8 @@ public class StoreServerTCP {
     public static void main(String[] args) throws Exception {
         byte[] keyBytes = "very_strong_key1".getBytes();
         Key secretKey = new javax.crypto.spec.SecretKeySpec(keyBytes, "AES");
-        ProductStorage productStorage = new ProductStorage();
-        StoreServerTCP server = new StoreServerTCP(PORT, secretKey, productStorage,
+        ProductService productService = new StoreService(new SqliteProductService("store.db"));
+        StoreServerTCP server = new StoreServerTCP(PORT, secretKey, productService,
                 2, 2, 4, 3, 5);
 
         server.start();
