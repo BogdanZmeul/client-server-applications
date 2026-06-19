@@ -104,7 +104,7 @@ public class StoreServerHTTP {
                     return;
                 }
 
-                if (method.equals("POST")) {
+                if (method.equals("PUT")) {
                     ProductDto dto = read(exchange, ProductDto.class);
                     int id = productService.createProduct(new Product(dto.getName(), dto.getCount(), dto.getPrice()));
                     sendCreated(exchange, "/products/" + id, new IdResponse(id));
@@ -159,7 +159,7 @@ public class StoreServerHTTP {
                 return;
             }
 
-            if (method.equals("PUT")) {
+            if (method.equals("POST")) {
                 ProductDto dto = read(exchange, ProductDto.class);
                 productService.updateProduct(new Product(productId, dto.getName(), dto.getCount(), dto.getPrice()));
                 sendNoContent(exchange);
