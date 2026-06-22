@@ -20,7 +20,7 @@ public class StoreServerContext {
     private final int sendersCount;
     private final TcpClientManager clientManager = new TcpClientManager();
     private final TcpSenderAdapter senderAdapter = new TcpSenderAdapter(clientManager);
-    private final TcpReceiverAdapter receiverAdapter = new TcpReceiverAdapter(clientManager, senderAdapter);
+    private final TcpReceiverAdapter receiverAdapter = new TcpReceiverAdapter(clientManager);
     private final BlockingQueue<Socket> clientSockets = new LinkedBlockingQueue<>();
     private final BlockingQueue<Thread> clientThreads = new LinkedBlockingQueue<>();
 

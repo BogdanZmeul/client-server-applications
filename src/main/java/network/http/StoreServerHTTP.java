@@ -24,7 +24,6 @@ import network.http.dto.ProductDto;
 import network.http.dto.QuantityDto;
 import network.http.dto.TokenResponse;
 import service.StoreException;
-
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
@@ -34,6 +33,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class StoreServerHTTP {
+    public static final int PORT = 9002;
+
     private final HttpServer server;
     private final ExecutorService executor;
     private final ProductService productService;
