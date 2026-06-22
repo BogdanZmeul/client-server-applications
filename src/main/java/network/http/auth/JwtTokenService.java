@@ -19,18 +19,14 @@ public class JwtTokenService {
     private final JWTVerifier verifier;
 
     public JwtTokenService() {
-        this(createKeyPair());
-    }
+        KeyPair keyPair = createKeyPair();
+        RSAPublicKey rsaPublicKey = (RSAPublicKey) keyPair.getPublic();
+        RSAPrivateKey rsaPrivateKey = (RSAPrivateKey) keyPair.getPrivate();
 
-    public JwtTokenService(RSAPublicKey rsaPublicKey, RSAPrivateKey rsaPrivateKey) {
         algorithm = Algorithm.RSA256(rsaPublicKey, rsaPrivateKey);
         verifier = JWT.require(algorithm)
                 .withIssuer(ISSUER)
                 .build();
-    }
-
-    private JwtTokenService(KeyPair keyPair) {
-        this((RSAPublicKey) keyPair.getPublic(), (RSAPrivateKey) keyPair.getPrivate());
     }
 
     public String createToken(User user) {
