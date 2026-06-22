@@ -12,11 +12,9 @@ public class TcpReceiverAdapter implements NetworkReceiver {
 
     private final BlockingQueue<byte[]> receivedPackets = new LinkedBlockingQueue<>();
     private final TcpClientManager clientManager;
-    private final TcpSenderAdapter sender;
 
-    public TcpReceiverAdapter(TcpClientManager clientManager, TcpSenderAdapter sender) {
+    public TcpReceiverAdapter(TcpClientManager clientManager) {
         this.clientManager = clientManager;
-        this.sender = sender;
     }
 
     @Override
@@ -31,12 +29,6 @@ public class TcpReceiverAdapter implements NetworkReceiver {
 
     public void addPacket(byte[] data, Socket socket) throws Exception {
         String key = PacketKey.createKey(data);
-        byte[] response = clientManager.getResponse(key);
-
-        if (response != null) {
-            sender.send(response, socket);
-            return;
-        }
 
         if (clientManager.addClient(key, socket)) {
             receivedPackets.put(data);
