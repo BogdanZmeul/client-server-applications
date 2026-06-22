@@ -2,7 +2,7 @@ package db.table;
 
 import db.DatabaseException;
 import db.model.User;
-
+import utils.PasswordUtils;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -22,7 +22,7 @@ public class UserTable {
                 "INSERT INTO users(email, password) VALUES (?, ?)",
                 Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, user.getEmail());
-            ps.setString(2, user.getPassword());
+            ps.setString(2, PasswordUtils.hash(user.getPassword()));
 
             int inserted = ps.executeUpdate();
             if (inserted < 1) {
@@ -68,7 +68,7 @@ public class UserTable {
                 )
                 """)) {
             ps.setString(1, user.getEmail());
-            ps.setString(2, user.getPassword());
+            ps.setString(2, PasswordUtils.hash(user.getPassword()));
             ps.setString(3, user.getEmail());
             ps.executeUpdate();
         } catch (SQLException e) {
