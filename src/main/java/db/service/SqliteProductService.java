@@ -19,7 +19,7 @@ import java.util.function.Function;
 
 public class SqliteProductService implements ProductDatabase, UserDatabase, AutoCloseable {
     public SqliteProductService(String dbName) {
-        this(dbName, 5);
+        this(dbName, 8);
     }
 
     private final ConnectionPool connectionPool;
