@@ -5,8 +5,10 @@ import db.connection.ConnectionPool;
 import db.model.Filter;
 import db.model.Product;
 import db.model.ProductGroup;
+import db.model.User;
 import db.table.GroupTable;
 import db.table.ProductTable;
+import db.table.UserTable;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -15,9 +17,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
-public class SqliteProductService implements ProductDatabase, AutoCloseable {
+public class SqliteProductService implements ProductDatabase, UserDatabase, AutoCloseable {
     public SqliteProductService(String dbName) {
-        this(dbName, 5);
+        this(dbName, 8);
     }
 
     private final ConnectionPool connectionPool;
@@ -167,6 +169,16 @@ public class SqliteProductService implements ProductDatabase, AutoCloseable {
     }
 
     @Override
+    public int createUser(User user) {
+        return withUserTable(userTable -> userTable.createUser(user));
+    }
+
+    @Override
+    public Optional<User> getUserByEmail(String email) {
+        return withUserTable(userTable -> userTable.getUserByEmail(email));
+    }
+
+    @Override
     public void close() {
         connectionPool.close();
     }
@@ -175,6 +187,14 @@ public class SqliteProductService implements ProductDatabase, AutoCloseable {
         Connection connection = connectionPool.getConnection();
 
         try (Statement statement = connection.createStatement()) {
+            statement.execute("""
+                    CREATE TABLE IF NOT EXISTS users (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        email VARCHAR(100) NOT NULL UNIQUE,
+                        password VARCHAR(100) NOT NULL
+                    )
+                    """);
+
             statement.execute("""
                     CREATE TABLE IF NOT EXISTS product_group (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -197,6 +217,16 @@ public class SqliteProductService implements ProductDatabase, AutoCloseable {
         } finally {
             connectionPool.returnConnection(connection);
         }
+
+        createDefaultUsers();
+    }
+
+    private void createDefaultUsers() {
+        withUserTable(userTable -> {
+            userTable.createUserIfNotExists(new User("admin@example.com", "password"));
+            userTable.createUserIfNotExists(new User("worker@example.com", "password"));
+            return null;
+        });
     }
 
     private <T> T withProductTable(Function<ProductTable, T> operation) {
@@ -214,6 +244,16 @@ public class SqliteProductService implements ProductDatabase, AutoCloseable {
 
         try {
             return operation.apply(new GroupTable(connection));
+        } finally {
+            connectionPool.returnConnection(connection);
+        }
+    }
+
+    private <T> T withUserTable(Function<UserTable, T> operation) {
+        Connection connection = connectionPool.getConnection();
+
+        try {
+            return operation.apply(new UserTable(connection));
         } finally {
             connectionPool.returnConnection(connection);
         }

@@ -16,8 +16,6 @@ public class TcpSenderAdapter implements NetworkSender {
     @Override
     public void sendMessage(byte[] data, InetAddress target) {
         String key = PacketKey.createKey(data);
-        clientManager.addResponse(key, data);
-
         Socket socket = clientManager.removeClient(key);
         send(data, socket);
     }

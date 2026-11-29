@@ -4,6 +4,7 @@ import db.service.SqliteProductService;
 import network.Server;
 import network.communication.receiver.FakeNetworkReceiver;
 import network.communication.sender.FakeNetworkSender;
+import network.http.StoreServerHTTP;
 import network.processor.Processor;
 import service.StoreService;
 
@@ -21,14 +22,27 @@ public class Main {
         FakeNetworkSender sender = new FakeNetworkSender();
 
         try (SqliteProductService productService = new SqliteProductService("store.db")) {
-            Processor processor = new Processor(new StoreService(productService));
+            StoreService storeService = new StoreService(productService);
+            Processor processor = new Processor(storeService);
             Server server = new Server(receiver, decoder, processor, encoder, sender,
                     2, 2, 2, 2, 2);
+            StoreServerHTTP httpServer = new StoreServerHTTP(
+                    StoreServerHTTP.PORT, storeService, productService);
 
-            System.out.println("Server started");
-            server.start();
-            server.awaitStop();
-            System.out.println("Server finished");
+            try {
+                System.out.println("Server started");
+                server.start();
+                httpServer.start();
+
+                server.awaitStop();
+
+                System.out.println("HTTP server works on port " + StoreServerHTTP.PORT);
+                System.out.println("Press Enter to stop the server");
+                System.in.read();
+            } finally {
+                httpServer.stop();
+                System.out.println("Server finished");
+            }
         }
     }
 }

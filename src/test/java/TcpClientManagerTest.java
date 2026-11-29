@@ -18,13 +18,36 @@ class TcpClientManagerTest {
     }
 
     @Test
-    void shouldSaveResponseByPacketKey() {
+    void shouldSaveDifferentClientSockets() {
         TcpClientManager manager = new TcpClientManager();
-        byte[] response = new byte[] {1, 2, 3};
+        Socket firstSocket = new Socket();
+        Socket secondSocket = new Socket();
 
-        manager.addResponse("1:10", response);
+        assertTrue(manager.addClient("1:10", firstSocket));
+        assertTrue(manager.addClient("1:11", secondSocket));
 
-        assertArrayEquals(response, manager.getResponse("1:10"));
-        assertNull(manager.getResponse("1:11"));
+        assertSame(firstSocket, manager.removeClient("1:10"));
+        assertSame(secondSocket, manager.removeClient("1:11"));
     }
+
+    @Test
+    void shouldReturnNullForUnknownClient() {
+        TcpClientManager manager = new TcpClientManager();
+
+        assertNull(manager.removeClient("1:10"));
+    }
+
+    @Test
+    void shouldAddSameClientAgainAfterRemove() {
+        TcpClientManager manager = new TcpClientManager();
+        Socket firstSocket = new Socket();
+        Socket secondSocket = new Socket();
+
+        assertTrue(manager.addClient("1:10", firstSocket));
+        assertSame(firstSocket, manager.removeClient("1:10"));
+
+        assertTrue(manager.addClient("1:10", secondSocket));
+        assertSame(secondSocket, manager.removeClient("1:10"));
+    }
+
 }
